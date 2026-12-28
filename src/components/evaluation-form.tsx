@@ -68,9 +68,9 @@ export function EvaluationForm({ assignmentId, criteria, scores, comment, feedba
       </div>
       {msg && <p role="alert" className={`text-sm ${msg.ok ? "text-teal" : "text-rose-700"}`}>{msg.text}</p>}
       {!locked && (
-        <div className="flex flex-wrap gap-2">
-          <button type="button" className="btn-ghost" onClick={() => save(false)}>ذخیره پیش‌نویس</button>
-          <button type="button" className="btn" onClick={() => (armed ? save(true) : setArmed(true))}>
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+          <button type="button" className="btn-ghost w-full sm:w-auto" onClick={() => save(false)}>ذخیره پیش‌نویس</button>
+          <button type="button" className="btn w-full sm:w-auto" onClick={() => (armed ? save(true) : setArmed(true))}>
             {armed ? "تأیید ثبت نهایی (غیرقابل ویرایش)" : "ثبت نهایی"}
           </button>
         </div>

@@ -73,9 +73,9 @@ export function AuthForm({ mode, sms }: { mode: Mode; sms: boolean }) {
       {mode === "register" && field("fullName", "نام و نام خانوادگی", "text", "name")}
       {field("mobile", "شماره موبایل", "tel", "tel")}
       {needsCode && (
-        <div className="flex items-end gap-2">
+        <div className="grid grid-cols-1 gap-2 sm:flex sm:items-end">
           <div className="flex-1">{field("code", "کد تأیید", "text", "one-time-code")}</div>
-          <button type="button" className="btn-ghost" onClick={sendCode} disabled={!v.mobile}>دریافت کد</button>
+          <button type="button" className="btn-ghost w-full sm:w-auto" onClick={sendCode} disabled={!v.mobile}>دریافت کد</button>
         </div>
       )}
       {needsPassword &&
@@ -85,7 +85,7 @@ export function AuthForm({ mode, sms }: { mode: Mode; sms: boolean }) {
       <button className="btn w-full" disabled={busy}>
         {mode === "login" ? "ورود" : mode === "register" ? "ثبت‌نام" : "تغییر گذرواژه"}
       </button>
-      <div className="flex flex-wrap justify-between gap-2 text-sm text-teal">
+      <div className="flex flex-wrap justify-between gap-3 text-sm text-teal [&_a]:min-h-11 [&_a]:content-center">
         {mode === "login" && sms && (
           <button type="button" className="cursor-pointer" onClick={() => setUseCode(!useCode)}>
             {useCode ? "ورود با گذرواژه" : "ورود با کد پیامکی"}

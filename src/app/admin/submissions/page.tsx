@@ -2,7 +2,8 @@ import { and, asc, count, desc, eq, ne } from "drizzle-orm";
 import Link from "next/link";
 import { db } from "@/db";
 import { festivals, provinces, submissions, users } from "@/db/schema";
-import { Pager, PageTitle, StatusBadge } from "@/components/ui";
+import { DataTable } from "@/components/data-table";
+import { Empty, Pager, PageTitle, StatusBadge } from "@/components/ui";
 import { requirePage } from "@/lib/auth";
 import { STATUSES, STATUS_LABELS } from "@/lib/workflow";
 
@@ -36,39 +37,47 @@ export default async function AdminSubmissions({
     db.select().from(festivals).orderBy(desc(festivals.id)),
   ]);
   const select = (name: "status" | "province" | "festival", label: string, options: [string | number, string][]) => (
-    <select name={name} defaultValue={q[name] ?? ""} className="input w-auto" aria-label={label}>
+    <select name={name} defaultValue={q[name] ?? ""} className="input w-full sm:w-auto" aria-label={label}>
       <option value="">{label}: همه</option>
       {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
     </select>
   );
   const { page: _page, ...filters } = q;
+  const rows = items.map((r) => ({
+    id: r.s.id,
+    title: r.s.title,
+    author: r.author,
+    festival: r.festival,
+    province: r.province,
+    status: r.s.status,
+    score: r.s.finalScore ?? "—",
+  }));
   return (
     <div>
       <PageTitle title="آثار ارسال‌شده" />
-      <form className="mb-4 flex flex-wrap gap-2">
+      <form className="mb-4 grid grid-cols-1 gap-2 sm:flex sm:flex-wrap">
         {select("festival", "جشنواره", festivalRows.map((f) => [f.id, f.title]))}
         {select("status", "وضعیت", STATUSES.filter((s) => s !== "draft").map((s) => [s, STATUS_LABELS[s]]))}
         {select("province", "استان", provinceRows.map((p) => [p.id, p.name]))}
-        <button className="btn-ghost">اعمال</button>
+        <button className="btn-ghost w-full sm:w-auto">اعمال</button>
       </form>
-      <div className="table-wrap">
-        <table className="table">
-          <thead><tr><th>عنوان</th><th>صاحب اثر</th><th>جشنواره</th><th>استان</th><th>وضعیت</th><th>امتیاز</th></tr></thead>
-          <tbody>
-            {items.map((r) => (
-              <tr key={r.s.id}>
-                <td><Link className="font-semibold text-teal" href={`/admin/submissions/${r.s.id}`}>{r.s.title}</Link></td>
-                <td>{r.author}</td>
-                <td>{r.festival}</td>
-                <td>{r.province}</td>
-                <td><StatusBadge status={r.s.status} /></td>
-                <td>{r.s.finalScore ?? "—"}</td>
-              </tr>
-            ))}
-            {!items.length && <tr><td colSpan={6} className="py-8 text-center text-ink/50">اثری پیدا نشد.</td></tr>}
-          </tbody>
-        </table>
-      </div>
+      <DataTable
+        columns={[
+          {
+            key: "title",
+            label: "عنوان",
+            primary: true,
+            render: (row) => <Link className="font-semibold text-teal" href={`/admin/submissions/${row.id}`}>{row.title}</Link>,
+          },
+          { key: "author", label: "صاحب اثر" },
+          { key: "festival", label: "جشنواره" },
+          { key: "province", label: "استان" },
+          { key: "status", label: "وضعیت", render: (row) => <StatusBadge status={row.status} /> },
+          { key: "score", label: "امتیاز" },
+        ]}
+        rows={rows}
+        empty={<Empty className="py-8 text-center text-sm text-ink/50">اثری پیدا نشد.</Empty>}
+      />
       <Pager page={page} total={n} size={25} query={filters as Record<string, string>} />
     </div>
   );

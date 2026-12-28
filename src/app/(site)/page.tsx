@@ -47,25 +47,25 @@ export default async function Home() {
       <section className="relative overflow-hidden bg-ink text-white">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/images/hero.jpg" alt="" className="absolute inset-0 h-full w-full object-cover opacity-70" />
-        <div className="absolute inset-0 bg-gradient-to-l from-ink via-ink/70 to-transparent max-sm:bg-ink/60 max-sm:bg-none" />
-        <div className="container-x relative py-16 sm:py-28">
+        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/70 to-ink/20 sm:bg-gradient-to-l sm:from-ink sm:via-ink/70 sm:to-transparent" />
+        <div className="container-x relative py-12 sm:py-20 lg:py-28">
           <p className="mb-3 text-sm font-semibold text-saffron">{settings.tagline}</p>
-          <h1 className="max-w-2xl text-3xl font-black leading-tight sm:text-5xl sm:leading-tight">{settings.heroTitle}</h1>
-          <p className="mt-5 max-w-xl leading-8 text-white/80">{settings.heroText}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/dashboard" className="btn-accent px-6 py-3">ارسال اثر</Link>
-            <Link href="/festivals" className="btn border border-white/30 bg-white/10 px-6 py-3 hover:bg-white/20">مشاهده فراخوان‌ها</Link>
+          <h1 className="max-w-2xl text-2xl font-black leading-[1.5] sm:text-4xl sm:leading-tight lg:text-5xl">{settings.heroTitle}</h1>
+          <p className="mt-4 max-w-xl text-sm leading-7 text-white/80 sm:mt-5 sm:text-base sm:leading-8">{settings.heroText}</p>
+          <div className="mt-6 grid grid-cols-1 gap-3 sm:mt-8 sm:flex sm:flex-wrap">
+            <Link href="/dashboard" className="btn-accent w-full justify-center px-6 py-3 sm:w-auto">ارسال اثر</Link>
+            <Link href="/festivals" className="btn w-full justify-center border border-white/30 bg-white/10 px-6 py-3 hover:bg-white/20 sm:w-auto">مشاهده فراخوان‌ها</Link>
           </div>
         </div>
       </section>
 
       <div className="container-x space-y-16 pt-10">
         {stats.works > 0 && (
-          <dl className="grid grid-cols-3 gap-3 text-center">
+          <dl className="grid grid-cols-3 gap-2 text-center sm:gap-3">
             {[["اثر ارسال‌شده", stats.works], ["شرکت‌کننده", stats.people], ["استان", stats.provinces]].map(([label, n]) => (
               <div key={label} className="card">
-                <dd className="text-2xl font-black text-teal sm:text-4xl">{Number(n).toLocaleString("fa-IR")}</dd>
-                <dt className="text-xs text-ink/60 sm:text-sm">{label}</dt>
+                <dd className="text-lg font-black text-teal sm:text-2xl lg:text-4xl">{Number(n).toLocaleString("fa-IR")}</dd>
+                <dt className="text-[10px] text-ink/60 sm:text-xs lg:text-sm">{label}</dt>
               </div>
             ))}
           </dl>

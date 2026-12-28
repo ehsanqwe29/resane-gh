@@ -102,8 +102,8 @@ export function Fields({ fields, values, set }: { fields: Field[]; values: Value
         let control: ReactNode;
         if (f.type === "checkbox") {
           return (
-            <label key={f.name} className="flex items-center gap-2 text-sm font-medium">
-              <input type="checkbox" className="size-4 accent-teal" checked={!!value} onChange={(e) => change(e.target.checked)} />
+            <label key={f.name} className="flex min-h-11 items-center gap-2 rounded-xl border border-ink/10 bg-white px-3 text-sm font-medium">
+              <input type="checkbox" className="size-5 accent-teal" checked={!!value} onChange={(e) => change(e.target.checked)} />
               {f.label}
             </label>
           );
@@ -194,7 +194,7 @@ export function ApiForm({
       {message && (
         <p role="status" className={`text-sm font-medium ${message.ok ? "text-teal" : "text-rose-700"}`}>{message.text}</p>
       )}
-      <button className="btn" disabled={busy}>{busy ? "لطفاً صبر کنید…" : submitLabel}</button>
+      <button className="btn w-full sm:w-auto" disabled={busy}>{busy ? "لطفاً صبر کنید…" : submitLabel}</button>
     </form>
   );
 }

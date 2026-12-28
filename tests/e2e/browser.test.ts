@@ -69,9 +69,30 @@ describe("browser", () => {
     await page.goto(BASE + "/", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: "اسلاید 2" }).click();
     expect(await page.getByRole("button", { name: "اسلاید 2" }).getAttribute("aria-current")).toBe("true");
-    await page.locator("header summary").click();
+
+    // Open the mobile menu: the dialog appears and page scroll locks.
+    const menuButton = page.getByRole("button", { name: "باز کردن منو" });
+    const dialog = page.getByRole("dialog", { name: "منو" });
+    await menuButton.click();
+    expect(await dialog.isVisible()).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("hidden");
+
+    // Escape closes the menu and restores scroll.
+    await page.keyboard.press("Escape");
+    expect(await dialog.isVisible()).toBe(false);
+    expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("");
+
+    // Tapping the overlay closes the menu.
+    await menuButton.click();
+    expect(await dialog.isVisible()).toBe(true);
+    await page.mouse.click(180, 780);
+    expect(await dialog.isVisible()).toBe(false);
+
+    // Picking a link navigates and the menu closes automatically.
+    await menuButton.click();
     await page.getByRole("navigation", { name: "موبایل" }).getByRole("link", { name: "اخبار" }).click();
     await page.waitForURL("**/news");
+    expect(await dialog.isVisible()).toBe(false);
     await page.context().close();
   });
 

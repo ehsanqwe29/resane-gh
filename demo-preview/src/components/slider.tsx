@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type TouchEvent } from "react";
 
 export type Slide = { id: number; slug: string; title: string; summary: string; image: string | null; date: string };
 
 export function Slider({ slides, seconds }: { slides: Slide[]; seconds: number }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const touchStart = useRef<number | null>(null);
   const count = slides.length;
   const current = count ? index % count : 0;
 
@@ -27,8 +28,19 @@ export function Slider({ slides, seconds }: { slides: Slide[]; seconds: number }
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
+      onTouchStart={(event: TouchEvent) => {
+        touchStart.current = event.touches[0].clientX;
+        setPaused(true);
+      }}
+      onTouchEnd={(event: TouchEvent) => {
+        if (touchStart.current === null) return;
+        const delta = event.changedTouches[0].clientX - touchStart.current;
+        if (Math.abs(delta) > 40) setIndex((i) => (i + (delta < 0 ? 1 : -1) + count) % count);
+        touchStart.current = null;
+        setPaused(false);
+      }}
     >
-      <div className="relative h-80 sm:h-[26rem]">
+      <div className="relative h-72 [touch-action:pan-y] sm:h-80 lg:h-[26rem]">
         {slides.map((s, i) => (
           <div key={s.id} aria-hidden={i !== current} className={`absolute inset-0 transition-opacity duration-700 ${i === current ? "opacity-100" : "pointer-events-none opacity-0"}`}>
             {s.image ? (

@@ -24,8 +24,8 @@ export default async function ResourcePage({
     <div className="space-y-4">
       <PageTitle title={config.title}>
         {resource !== "featured" && (
-          <form className="flex gap-2" role="search">
-            <input name="q" defaultValue={q} placeholder="جستجو" aria-label="جستجو" className="input w-44" />
+          <form className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row" role="search">
+            <input name="q" defaultValue={q} placeholder="جستجو" aria-label="جستجو" className="input sm:max-w-44" />
             <button className="btn-ghost">بگرد</button>
           </form>
         )}

@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { sitePages } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { getSettings } from "@/lib/settings";
+import { BottomNav, MobileNav, type BottomItem } from "./mobile-nav";
 import { ActionButton } from "./forms";
 
 export async function SiteHeader() {
@@ -29,42 +30,65 @@ export async function SiteHeader() {
   if (user?.permissions.has("evaluation.submit")) panels.push(["/jury", "پنل داوری"]);
   if (user) panels.push(["/dashboard", "آثار من"]);
 
+  const bottom: BottomItem[] = [
+    { href: "/", label: "خانه", icon: "home" },
+    { href: "/festivals", label: "جشنواره‌ها", icon: "festival" },
+    { href: "/news", label: "اخبار", icon: "news" },
+    { href: "/announcements", label: "اطلاعیه‌ها", icon: "bell" },
+    user?.permissions.has("admin.access")
+      ? { href: "/admin", label: "مدیریت", icon: "user" }
+      : user?.permissions.has("evaluation.submit")
+        ? { href: "/jury", label: "داوری", icon: "user" }
+        : user
+          ? { href: "/dashboard", label: "آثار من", icon: "user" }
+          : { href: "/login", label: "ورود", icon: "user" },
+  ];
+
   const account = user ? (
     <>
       {panels.map(([href, label]) => (
-        <Link key={href} href={href} className="btn-ghost">{label}</Link>
+        <Link key={href} href={href} className="btn-ghost justify-center">
+          {label}
+        </Link>
       ))}
-      <ActionButton endpoint="/api/auth/logout">خروج</ActionButton>
+      <ActionButton endpoint="/api/auth/logout" className="btn-ghost justify-center">
+        خروج
+      </ActionButton>
     </>
   ) : (
     <>
-      <Link href="/login" className="btn-ghost">ورود</Link>
-      <Link href="/register" className="btn-accent">ثبت‌نام</Link>
+      <Link href="/login" className="btn-ghost justify-center">
+        ورود
+      </Link>
+      <Link href="/register" className="btn-accent justify-center">
+        ثبت‌نام
+      </Link>
     </>
   );
 
   return (
-    <header className="relative z-20 border-b border-ink/10 bg-white">
-      <div className="container-x flex items-center justify-between gap-3 py-3">
-        <Link href="/" className="flex min-w-0 items-center gap-2 font-extrabold">
-          <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-xl bg-ink text-saffron">✦</span>
-          <span className="truncate">{settings.siteName}</span>
-        </Link>
-        <nav className="hidden items-center gap-5 text-sm font-medium lg:flex" aria-label="اصلی">
-          {links.map(([href, label]) => <Link key={href} href={href} className="hover:text-teal">{label}</Link>)}
-        </nav>
-        <div className="hidden items-center gap-2 lg:flex">{account}</div>
-        <details className="lg:hidden">
-          <summary className="btn-ghost list-none" aria-label="منو">☰</summary>
-          <div className="absolute inset-x-0 top-full border-b border-ink/10 bg-white p-4 shadow-lg">
-            <nav className="grid gap-3 text-sm font-medium" aria-label="موبایل">
-              {links.map(([href, label]) => <a key={href} href={href}>{label}</a>)}
-            </nav>
-            <div className="mt-4 flex flex-wrap gap-2">{account}</div>
-          </div>
-        </details>
-      </div>
-    </header>
+    <>
+      <header className="sticky top-0 z-40 border-b border-ink/10 bg-white/90 backdrop-blur">
+        <div className="container-x flex h-16 items-center justify-between gap-3">
+          <Link href="/" className="flex min-w-0 items-center gap-2.5 font-extrabold">
+            <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-xl bg-ink text-saffron">
+              ✦
+            </span>
+            <span className="truncate text-base sm:text-lg">{settings.siteName}</span>
+          </Link>
+          <nav className="hidden items-center gap-6 text-sm font-medium lg:flex" aria-label="اصلی">
+            {links.map(([href, label]) => (
+              <Link key={href} href={href} className="hover:text-teal">
+                {label}
+              </Link>
+            ))}
+          </nav>
+          <div className="hidden items-center gap-2 lg:flex">{account}</div>
+          <MobileNav links={links} account={account} siteName={settings.siteName} />
+        </div>
+      </header>
+      <BottomNav items={bottom} />
+    </>
   );
 }
 

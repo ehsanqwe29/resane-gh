@@ -6,13 +6,13 @@ export function NewsCard({ item }: { item: { slug: string; title: string; summar
     <article className="flex flex-col overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
       {item.imageMediaId ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={`/api/media/${item.imageMediaId}`} alt="" className="h-44 w-full object-cover" loading="lazy" />
+        <img src={`/api/media/${item.imageMediaId}`} alt="" className="h-40 w-full object-cover sm:h-44" loading="lazy" />
       ) : (
-        <div className="h-44 bg-gradient-to-br from-ink-soft to-teal" />
+        <div className="h-40 bg-gradient-to-br from-ink-soft to-teal sm:h-44" />
       )}
       <div className="flex flex-1 flex-col gap-2 p-4">
         <time className="text-xs text-ink/50">{formatDate(item.publishedAt)}</time>
-        <h3 className="font-bold leading-7">
+        <h3 className="font-bold leading-7 break-words">
           <Link href={`/news/${item.slug}`} className="hover:text-teal">{item.title}</Link>
         </h3>
         <p className="line-clamp-3 text-sm leading-7 text-ink/70">{item.summary}</p>
@@ -32,7 +32,7 @@ export function FestivalCard({
   return (
     <article className="card flex flex-col gap-3">
       <span className="badge self-start">{state}</span>
-      <h3 className="text-lg font-bold">
+      <h3 className="text-lg font-bold break-words">
         <Link href={`/festivals/${f.slug}`} className="hover:text-teal">{f.title}</Link>
       </h3>
       <p className="line-clamp-3 flex-1 text-sm leading-7 text-ink/70">{f.summary}</p>

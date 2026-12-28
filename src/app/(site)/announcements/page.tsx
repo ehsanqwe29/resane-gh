@@ -13,8 +13,8 @@ export default async function Announcements() {
       <PageTitle title="اطلاعیه‌ها" />
       <div className="space-y-4">
         {items.map((a) => (
-          <article key={a.id} id={`a-${a.id}`} className="card scroll-mt-4">
-            <h2 className="text-lg font-bold">{a.title}</h2>
+          <article key={a.id} id={`a-${a.id}`} className="card scroll-mt-20">
+            <h2 className="text-lg font-bold break-words">{a.title}</h2>
             <p className="mb-3 text-xs text-ink/50">{formatDate(a.createdAt)}</p>
             <Paragraphs text={a.body} />
             {a.linkUrl && <Link href={a.linkUrl} className="mt-2 inline-block font-semibold text-teal">ادامه مطلب</Link>}

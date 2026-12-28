@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { DataTable, type Column } from "./data-table";
 import { ActionButton, ApiForm, type Field, type Values } from "./forms";
+import { Empty } from "./ui";
 
 function cell(field: Field, value: unknown) {
   if (field.type === "checkbox") return value ? "بله" : "خیر";
@@ -20,13 +22,19 @@ export function ResourceManager({ resource, fields, columns, items, readOnly = f
   const [editing, setEditing] = useState<number | "new" | null>(null);
   const cols = columns.map((c) => fields.find((f) => f.name === c) ?? { name: c, label: c });
   const row = typeof editing === "number" ? items.find((i) => i.id === editing) : undefined;
+  const tableColumns: Column<Values & { id: number }>[] = cols.map((c, index) => ({
+    key: c.name,
+    label: c.label,
+    primary: index === 0,
+    render: (item) => cell(c, item[c.name]),
+  }));
   return (
     <div className="space-y-4">
       {!readOnly && (editing === null ? (
-        <button className="btn-accent" onClick={() => setEditing("new")}>+ افزودن مورد جدید (نمایشی)</button>
+        <button className="btn-accent w-full sm:w-auto" onClick={() => setEditing("new")}>+ افزودن مورد جدید (نمایشی)</button>
       ) : (
         <div className="card">
-          <div className="mb-4 flex items-center justify-between">
+          <div className="mb-4 flex items-center justify-between gap-2">
             <h2 className="font-bold">{editing === "new" ? "افزودن نمایشی" : "ویرایش نمایشی"}</h2>
             <button className="btn-ghost" onClick={() => setEditing(null)}>بستن</button>
           </div>
@@ -41,20 +49,31 @@ export function ResourceManager({ resource, fields, columns, items, readOnly = f
           />
         </div>
       ))}
-      <div className="table-wrap">
-        <table className="table">
-          <thead><tr>{cols.map((c) => <th key={c.name}>{c.label}</th>)}{!readOnly && <th>عملیات</th>}</tr></thead>
-          <tbody>
-            {items.map((item) => (
-              <tr key={item.id}>
-                {cols.map((c) => <td key={c.name}>{cell(c, item[c.name])}</td>)}
-                {!readOnly && <td><div className="flex gap-2"><button className="btn-ghost" onClick={() => { setEditing(item.id); window.scrollTo({ top: 0, behavior: "smooth" }); }}>ویرایش</button><ActionButton endpoint={`/api/admin/${resource}/${item.id}`} method="DELETE" confirm>حذف</ActionButton></div></td>}
-              </tr>
-            ))}
-            {!items.length && <tr><td colSpan={cols.length + (readOnly ? 0 : 1)} className="py-8 text-center text-ink/50">موردی ثبت نشده است.</td></tr>}
-          </tbody>
-        </table>
-      </div>
+      <DataTable
+        columns={tableColumns}
+        rows={items}
+        empty={<Empty>موردی ثبت نشده است.</Empty>}
+        actions={
+          readOnly
+            ? undefined
+            : (item) => (
+                <>
+                  <button
+                    className="btn-ghost"
+                    onClick={() => {
+                      setEditing(item.id);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                  >
+                    ویرایش
+                  </button>
+                  <ActionButton endpoint={`/api/admin/${resource}/${item.id}`} method="DELETE" confirm>
+                    حذف
+                  </ActionButton>
+                </>
+              )
+        }
+      />
     </div>
   );
 }
