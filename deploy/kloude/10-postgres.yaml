@@ -1,0 +1,43 @@
+# PostgreSQL inside the cluster. Kloude's documentation does not list a managed database service.
+# storageClassName is omitted so the cluster default is used: check `kubectl get storageclass` first.
+apiVersion: v1
+kind: Service
+metadata: { name: postgres, namespace: festival }
+spec:
+  clusterIP: None
+  selector: { app: postgres }
+  ports: [{ port: 5432 }]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: postgres, namespace: festival }
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector: { matchLabels: { app: postgres } }
+  template:
+    metadata: { labels: { app: postgres } }
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:17-alpine
+          env:
+            - { name: POSTGRES_USER, value: festival }
+            - { name: POSTGRES_DB, value: festival }
+            - name: POSTGRES_PASSWORD
+              valueFrom: { secretKeyRef: { name: festival-env, key: POSTGRES_PASSWORD } }
+            # A subdirectory, because a fresh block volume contains lost+found.
+            - { name: PGDATA, value: /var/lib/postgresql/data/pgdata }
+          ports: [{ containerPort: 5432 }]
+          readinessProbe:
+            exec: { command: ["pg_isready", "-U", "festival"] }
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { memory: 1Gi }
+          volumeMounts: [{ name: data, mountPath: /var/lib/postgresql/data }]
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources: { requests: { storage: 20Gi } }
