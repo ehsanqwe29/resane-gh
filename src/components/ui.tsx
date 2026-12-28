@@ -15,15 +15,15 @@ export function StatusBadge({ status }: { status: string }) {
 
 export function PageTitle({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-      <h1 className="text-2xl font-extrabold">{title}</h1>
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3 sm:mb-6">
+      <h1 className="text-xl font-extrabold sm:text-2xl">{title}</h1>
       {children}
     </div>
   );
 }
 
-export function Empty({ children }: { children: ReactNode }) {
-  return <div className="rounded-2xl border border-dashed border-ink/20 p-8 text-center text-sm text-ink/60">{children}</div>;
+export function Empty({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <div className={`rounded-2xl border border-dashed border-ink/20 p-8 text-center text-sm text-ink/60 ${className}`}>{children}</div>;
 }
 
 export function Pager({ page, total, size, query }: { page: number; total: number; size: number; query?: Record<string, string> }) {
@@ -31,9 +31,9 @@ export function Pager({ page, total, size, query }: { page: number; total: numbe
   if (pages <= 1) return null;
   const href = (p: number) => `?${new URLSearchParams({ ...query, page: String(p) })}`;
   return (
-    <nav className="mt-4 flex items-center justify-center gap-3 text-sm" aria-label="صفحه‌بندی">
+    <nav className="mt-5 flex flex-wrap items-center justify-center gap-3 text-sm" aria-label="صفحه‌بندی">
       {page > 1 && <Link className="btn-ghost" href={href(page - 1)}>قبلی</Link>}
-      <span>صفحه {page.toLocaleString("fa-IR")} از {pages.toLocaleString("fa-IR")}</span>
+      <span className="min-h-11 content-center text-center">صفحه {page.toLocaleString("fa-IR")} از {pages.toLocaleString("fa-IR")}</span>
       {page < pages && <Link className="btn-ghost" href={href(page + 1)}>بعدی</Link>}
     </nav>
   );
@@ -57,7 +57,7 @@ export function FileList({
 }) {
   if (!files.length) return <Empty>فایلی بارگذاری نشده است.</Empty>;
   return (
-    <ul className="grid gap-4 sm:grid-cols-2">
+    <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4">
       {files.map((f, i) => {
         const src = `/api/media/${f.id}`;
         return (

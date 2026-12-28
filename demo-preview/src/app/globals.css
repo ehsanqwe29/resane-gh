@@ -18,10 +18,29 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5rem;
   }
   body {
     @apply bg-paper text-ink antialiased;
     font-family: var(--font-sans);
+    overscroll-behavior-y: none;
+    text-rendering: optimizeLegibility;
+  }
+  *,
+  *::before,
+  *::after {
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  a, button, input, select, textarea, summary {
+    @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal;
+  }
+  /* اجزای فرم در موبایل حداقل ۱۶px تا iOS زوم نکند. */
+  input, select, textarea {
+    font-size: max(1rem, 100%);
   }
   ::selection {
     background: var(--color-saffron);
@@ -34,28 +53,35 @@
     @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
   }
 
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white transition hover:bg-ink-soft disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white transition hover:bg-ink-soft disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-accent {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-saffron px-4 py-2 text-sm font-semibold text-ink transition hover:bg-saffron-dark hover:text-white disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg bg-saffron px-4 py-2 text-sm font-semibold text-ink transition hover:bg-saffron-dark hover:text-white disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-ink/20 px-4 py-2 text-sm font-semibold text-ink transition hover:border-ink/40 hover:bg-ink/5 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-ink/20 bg-white px-4 py-2 text-sm font-semibold text-ink transition hover:border-ink/40 hover:bg-ink/5 disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-rose-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-800 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg bg-rose-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-800 disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .input {
-    @apply w-full rounded-lg border border-ink/20 bg-white px-3 py-2 text-sm text-ink placeholder:text-ink/40 focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/25;
+    @apply w-full min-w-0 rounded-lg border border-ink/20 bg-white px-3.5 py-2.5 text-base text-ink placeholder:text-ink/40 focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/25 sm:text-sm;
   }
   .label {
     @apply mb-1 block text-sm font-medium text-ink/80;
   }
 
   .card {
-    @apply rounded-xl border border-ink/10 bg-white p-5 shadow-sm;
+    @apply rounded-xl border border-ink/10 bg-white p-4 shadow-sm sm:p-5;
   }
 
   .badge {
@@ -78,11 +104,17 @@
     @apply bg-ink/[0.02];
   }
 
+  /* فضای لازم برای Bottom Navigation در موبایل (فقط نمایش کوچک). */
+  .pb-bottom-nav {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+
   /* نوار متحرک اخبار */
   .ticker-track {
     animation: ticker var(--ticker-seconds, 30s) linear infinite;
   }
-  .ticker-track:hover {
+  .ticker-track:hover,
+  .ticker-track:focus-within {
     animation-play-state: paused;
   }
   @keyframes ticker {
@@ -107,5 +139,24 @@
       opacity: 1;
       transform: translateY(0);
     }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .ticker-track {
+    animation: none;
+    flex-wrap: wrap;
+    width: 100%;
+    min-width: 0;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

@@ -2,7 +2,8 @@ import { count, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { judgeAssignments, judges, users } from "@/db/schema";
 import { ActionButton, ApiForm } from "@/components/forms";
-import { PageTitle } from "@/components/ui";
+import { DataTable } from "@/components/data-table";
+import { Empty, PageTitle } from "@/components/ui";
 import { requirePage } from "@/lib/auth";
 
 export default async function Judges() {
@@ -22,24 +23,33 @@ export default async function Judges() {
         <ApiForm endpoint="/api/admin/judges" submitLabel="افزودن" reset
           fields={[{ name: "mobile", label: "شماره موبایل کاربر", type: "tel" }, { name: "expertise", label: "تخصص", optional: true }]} />
       </section>
-      <div className="table-wrap">
-        <table className="table">
-          <thead><tr><th>نام</th><th>موبایل</th><th>تخصص</th><th>ارجاعات</th><th>وضعیت</th></tr></thead>
-          <tbody>
-            {items.map(({ j, name, mobile, n }) => (
-              <tr key={j.id}>
-                <td>{name}</td><td dir="ltr">{mobile}</td><td>{j.expertise || "—"}</td><td>{n.toLocaleString("fa-IR")}</td>
-                <td>
-                  <ActionButton endpoint={`/api/admin/judges/${j.id}`} method="PATCH" body={{ isActive: !j.isActive }} confirm>
-                    {j.isActive ? "فعال — غیرفعال کن" : "غیرفعال — فعال کن"}
-                  </ActionButton>
-                </td>
-              </tr>
-            ))}
-            {!items.length && <tr><td colSpan={5} className="py-8 text-center text-ink/50">داوری ثبت نشده است.</td></tr>}
-          </tbody>
-        </table>
-      </div>
+      <DataTable
+        columns={[
+          { key: "name", label: "نام", primary: true },
+          { key: "mobile", label: "موبایل", render: (row) => <span dir="ltr" className="block text-left">{row.mobile}</span> },
+          { key: "expertise", label: "تخصص" },
+          { key: "count", label: "ارجاعات" },
+          {
+            key: "isActive",
+            label: "وضعیت",
+            render: (row) => (row.isActive ? "فعال" : "غیرفعال"),
+          },
+        ]}
+        rows={items.map(({ j, name, mobile, n }) => ({
+          id: j.id,
+          name,
+          mobile,
+          expertise: j.expertise || "—",
+          count: n.toLocaleString("fa-IR"),
+          isActive: j.isActive,
+        }))}
+        empty={<Empty className="py-8 text-center text-sm text-ink/50">داوری ثبت نشده است.</Empty>}
+        actions={(row) => (
+          <ActionButton endpoint={`/api/admin/judges/${row.id}`} method="PATCH" body={{ isActive: !row.isActive }} confirm>
+            {row.isActive ? "فعال — غیرفعال کن" : "غیرفعال — فعال کن"}
+          </ActionButton>
+        )}
+      />
     </div>
   );
 }

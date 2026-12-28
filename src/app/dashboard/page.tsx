@@ -19,14 +19,14 @@ export default async function Dashboard() {
   return (
     <div className="space-y-6">
       <PageTitle title={`آثار ${user.fullName}`}>
-        {canSubmit && <Link href="/dashboard/submissions/new" className="btn-accent">+ ارسال اثر جدید</Link>}
+        {canSubmit && <Link href="/dashboard/submissions/new" className="btn-accent w-full sm:w-auto">+ ارسال اثر جدید</Link>}
       </PageTitle>
       {items.length ? (
         <ul className="space-y-3">
           {items.map(({ s, festival }) => (
-            <li key={s.id} className="card flex flex-wrap items-center justify-between gap-3">
+            <li key={s.id} className="card flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
               <div className="min-w-0">
-                <Link href={`/dashboard/submissions/${s.id}`} className="font-bold hover:text-teal">{s.title}</Link>
+                <Link href={`/dashboard/submissions/${s.id}`} className="font-bold break-words hover:text-teal">{s.title}</Link>
                 <p className="text-xs text-ink/60">{festival} · {formatDate(s.createdAt)} · کد {s.id.toLocaleString("fa-IR", { useGrouping: false })}</p>
               </div>
               <StatusBadge status={s.status} />
@@ -37,7 +37,7 @@ export default async function Dashboard() {
         <Empty>هنوز اثری ثبت نکرده‌اید.</Empty>
       )}
       <details className="card">
-        <summary className="cursor-pointer font-semibold">تغییر گذرواژه</summary>
+        <summary className="cursor-pointer font-semibold min-h-11 content-center">تغییر گذرواژه</summary>
         <div className="mt-4 max-w-xl">
           <ApiForm
             endpoint="/api/auth/password"

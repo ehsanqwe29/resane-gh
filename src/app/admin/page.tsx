@@ -30,11 +30,11 @@ export default async function AdminHome() {
           متغیرهای SMS_PROVIDER، SMS_API_KEY و SMS_TEMPLATE را تنظیم کنید.
         </p>
       )}
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-2 sm:grid-cols-3 sm:gap-3">
         {[["کاربران", u.n], ["آثار ارسال‌شده", s.n], ["داوری‌های در انتظار", pending.n]].map(([label, n]) => (
           <div key={label} className="card">
-            <p className="text-3xl font-black text-teal">{Number(n).toLocaleString("fa-IR")}</p>
-            <p className="text-sm text-ink/60">{label}</p>
+            <p className="text-xl font-black text-teal sm:text-3xl">{Number(n).toLocaleString("fa-IR")}</p>
+            <p className="text-xs text-ink/60 sm:text-sm">{label}</p>
           </div>
         ))}
       </div>

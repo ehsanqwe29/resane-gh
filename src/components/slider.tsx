@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type TouchEvent } from "react";
 
 export type Slide = { id: number; slug: string; title: string; summary: string; image: string | null; date: string };
 
 export function Slider({ slides, seconds }: { slides: Slide[]; seconds: number }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const touchStart = useRef<number | null>(null);
   const count = slides.length;
   const current = index % count;
 
@@ -26,8 +27,19 @@ export function Slider({ slides, seconds }: { slides: Slide[]; seconds: number }
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
+      onTouchStart={(event: TouchEvent) => {
+        touchStart.current = event.touches[0].clientX;
+        setPaused(true);
+      }}
+      onTouchEnd={(event: TouchEvent) => {
+        if (touchStart.current === null) return;
+        const delta = event.changedTouches[0].clientX - touchStart.current;
+        if (Math.abs(delta) > 40) setIndex((i) => (i + (delta < 0 ? 1 : -1) + count) % count);
+        touchStart.current = null;
+        setPaused(false);
+      }}
     >
-      <div className="relative h-80 sm:h-[26rem]">
+      <div className="relative h-72 [touch-action:pan-y] sm:h-80 lg:h-[26rem]">
         {slides.map((s, i) => (
           <div
             key={s.id}
@@ -41,7 +53,7 @@ export function Slider({ slides, seconds }: { slides: Slide[]; seconds: number }
               <div className="h-full w-full bg-gradient-to-br from-ink-soft via-ink to-teal" />
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-ink/95 via-ink/50 to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 p-5 pb-16 sm:p-10 sm:pb-20">
+            <div className="absolute inset-x-0 bottom-0 p-5 pb-20 sm:p-10 sm:pb-20">
               <p className="mb-2 text-xs text-saffron">{s.date}</p>
               <h3 className="text-xl font-extrabold sm:text-3xl">
                 <Link href={`/news/${s.slug}`} className="hover:underline">{s.title}</Link>
@@ -65,8 +77,8 @@ export function Slider({ slides, seconds }: { slides: Slide[]; seconds: number }
             ))}
           </div>
           <div className="flex gap-2">
-            <button aria-label="قبلی" className="size-9 cursor-pointer rounded-full bg-white/15 hover:bg-white/30" onClick={() => setIndex((current - 1 + count) % count)}>‹</button>
-            <button aria-label="بعدی" className="size-9 cursor-pointer rounded-full bg-white/15 hover:bg-white/30" onClick={() => setIndex((current + 1) % count)}>›</button>
+            <button aria-label="قبلی" className="size-11 cursor-pointer rounded-full bg-white/15 hover:bg-white/30" onClick={() => setIndex((current - 1 + count) % count)}>‹</button>
+            <button aria-label="بعدی" className="size-11 cursor-pointer rounded-full bg-white/15 hover:bg-white/30" onClick={() => setIndex((current + 1) % count)}>›</button>
           </div>
         </div>
       )}

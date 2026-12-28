@@ -4,8 +4,8 @@ import type { CSSProperties } from "react";
 export function Ticker({ items, seconds }: { items: { id: number; title: string; linkUrl: string | null }[]; seconds: number }) {
   if (!items.length) return null;
   return (
-    <div className="flex items-stretch border-b border-ink/10 bg-white text-sm">
-      <span className="z-10 shrink-0 bg-saffron px-3 py-2 font-bold sm:px-5">تازه‌ها</span>
+    <div className="flex items-stretch border-b border-ink/10 bg-white text-xs sm:text-sm">
+      <span className="z-10 shrink-0 bg-saffron px-2.5 py-2 font-bold sm:px-5">تازه‌ها</span>
       <div className="flex-1 overflow-hidden" role="region" aria-label="نوار خبر نمایشی">
         <div className="ticker-track flex" style={{ "--ticker-seconds": `${seconds}s` } as CSSProperties}>
           {[0, 1].map((copy) => (

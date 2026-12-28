@@ -1,5 +1,6 @@
+import { DataTable } from "@/components/data-table";
 import { RoleEditor } from "@/components/role-editor";
-import { Pager, PageTitle } from "@/components/ui";
+import { Empty, Pager, PageTitle } from "@/components/ui";
 import { UserCreate } from "@/components/user-create";
 import { requirePage } from "@/lib/auth";
 import { canModifyUser, ROLE_KEYS, ROLES, type RoleKey } from "@/lib/rbac";
@@ -14,8 +15,8 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
   return (
     <div className="space-y-5">
       <PageTitle title="کاربران و نقش‌ها">
-        <form className="flex gap-2" role="search">
-          <input name="q" defaultValue={query.q} placeholder="نام یا موبایل" aria-label="جستجو" className="input w-44" />
+        <form className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row" role="search">
+          <input name="q" defaultValue={query.q} placeholder="نام یا موبایل" aria-label="جستجو" className="input sm:max-w-44" />
           <button className="btn-ghost">بگرد</button>
         </form>
       </PageTitle>
@@ -23,26 +24,31 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
         <summary className="cursor-pointer font-semibold">+ ایجاد کاربر</summary>
         <div className="mt-4"><UserCreate roles={assignable} /></div>
       </details>
-      <div className="table-wrap">
-        <table className="table">
-          <thead><tr><th>نام</th><th>موبایل</th><th>نقش‌ها</th><th>وضعیت</th><th>عملیات</th></tr></thead>
-          <tbody>
-            {items.map((u) => (
-              <tr key={u.id}>
-                <td>{u.fullName}</td>
-                <td dir="ltr">{u.mobile}</td>
-                <td>{u.roles.map((r) => ROLES[r as RoleKey]?.name).join("، ") || "—"}</td>
-                <td>{u.isActive ? "فعال" : "غیرفعال"}</td>
-                <td>
-                  {u.id !== me.id && canModifyUser(me.roles, u.roles) ? (
-                    <RoleEditor userId={u.id} current={u.roles} options={assignable} isActive={u.isActive} />
-                  ) : "—"}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <DataTable
+        columns={[
+          { key: "fullName", label: "نام", primary: true },
+          { key: "mobile", label: "موبایل", render: (row) => <span dir="ltr" className="block text-left">{row.mobile}</span> },
+          { key: "rolesText", label: "نقش‌ها", render: (row) => row.rolesText },
+          { key: "status", label: "وضعیت", render: (row) => row.status },
+        ]}
+        rows={items.map((u) => ({
+          id: u.id,
+          fullName: u.fullName,
+          mobile: u.mobile,
+          rolesText: u.roles.map((r) => ROLES[r as RoleKey]?.name).join("، ") || "—",
+          status: u.isActive ? "فعال" : "غیرفعال",
+          editable: u.id !== me.id && canModifyUser(me.roles, u.roles),
+          user: u,
+        }))}
+        empty={<Empty className="py-8 text-center text-sm text-ink/50">کاربری پیدا نشد.</Empty>}
+        actions={(row) =>
+          row.editable ? (
+            <RoleEditor userId={row.user.id} current={row.user.roles} options={assignable} isActive={row.user.isActive} />
+          ) : (
+            <span className="text-sm text-ink/50">—</span>
+          )
+        }
+      />
       <Pager page={page} total={total} size={25} query={query.q ? { q: query.q } : undefined} />
     </div>
   );

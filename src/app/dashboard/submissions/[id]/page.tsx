@@ -83,17 +83,17 @@ export default async function SubmissionPage({ params }: { params: Promise<{ id:
         {editable && files.length < category.maxFiles && <Uploader submissionId={id} accept={accept} />}
       </section>
 
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         {editable && (
-          <ActionButton endpoint={transitionUrl} body={{ to: "submitted", version: s.version }} className="btn-accent" confirm>
+          <ActionButton endpoint={transitionUrl} body={{ to: "submitted", version: s.version }} className="btn-accent w-full sm:w-auto" confirm>
             ارسال برای بررسی
           </ActionButton>
         )}
         {["draft", "submitted", "needs_revision"].includes(s.status) && (
-          <ActionButton endpoint={transitionUrl} body={{ to: "withdrawn", version: s.version }} confirm>انصراف از شرکت</ActionButton>
+          <ActionButton endpoint={transitionUrl} body={{ to: "withdrawn", version: s.version }} className="btn-ghost w-full sm:w-auto" confirm>انصراف از شرکت</ActionButton>
         )}
         {s.status === "draft" && (
-          <ActionButton endpoint={`/api/submissions/${id}`} method="DELETE" confirm className="btn-danger">حذف پیش‌نویس</ActionButton>
+          <ActionButton endpoint={`/api/submissions/${id}`} method="DELETE" confirm className="btn-danger w-full sm:w-auto">حذف پیش‌نویس</ActionButton>
         )}
       </div>
 

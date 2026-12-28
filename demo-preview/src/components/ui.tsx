@@ -17,15 +17,15 @@ export function StatusBadge({ status }: { status: string }) {
 
 export function PageTitle({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-      <h1 className="text-2xl font-extrabold">{title}</h1>
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3 sm:mb-6">
+      <h1 className="text-xl font-extrabold sm:text-2xl">{title}</h1>
       {children}
     </div>
   );
 }
 
-export function Empty({ children }: { children: ReactNode }) {
-  return <div className="rounded-2xl border border-dashed border-ink/20 p-8 text-center text-sm text-ink/60">{children}</div>;
+export function Empty({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <div className={`rounded-2xl border border-dashed border-ink/20 p-8 text-center text-sm text-ink/60 ${className}`}>{children}</div>;
 }
 
 export function Pager({ page, total, size, query }: { page: number; total: number; size: number; query?: Record<string, string> }) {

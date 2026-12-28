@@ -18,13 +18,13 @@ export default async function Festival({ params }: { params: Promise<{ slug: str
     <div className="container-x max-w-4xl space-y-8 py-8">
       {f.coverMediaId && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={`/api/media/${f.coverMediaId}`} alt="" className="max-h-96 w-full rounded-2xl object-cover" />
+        <img src={`/api/media/${f.coverMediaId}`} alt="" className="max-h-72 w-full rounded-2xl object-cover sm:max-h-96" />
       )}
       <header>
-        <h1 className="text-3xl font-black">{f.title}</h1>
-        <p className="mt-2 text-ink/70">{f.summary}</p>
+        <h1 className="text-2xl font-black sm:text-3xl">{f.title}</h1>
+        <p className="mt-2 text-sm leading-7 text-ink/70 sm:text-base">{f.summary}</p>
         <p className="mt-2 text-sm">مهلت ارسال: {formatDate(f.submissionStart, true)} تا {formatDate(f.submissionEnd, true)}</p>
-        {open && <Link href="/dashboard/submissions/new" className="btn-accent mt-4">ارسال اثر</Link>}
+        {open && <Link href="/dashboard/submissions/new" className="btn-accent mt-4 w-full sm:w-auto">ارسال اثر</Link>}
       </header>
       <Paragraphs text={f.description} />
       <section>

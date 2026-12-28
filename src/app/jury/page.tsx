@@ -15,8 +15,8 @@ export default async function Jury() {
       {items.length ? (
         <ul className="space-y-3">
           {items.map((a) => (
-            <li key={a.id} className="card flex flex-wrap items-center justify-between gap-3">
-              <div>
+            <li key={a.id} className="card flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+              <div className="min-w-0">
                 {a.status === "recused" ? (
                   <span className="font-bold text-ink/50">{a.title}</span>
                 ) : (
