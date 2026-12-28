@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+/* ============================================================
+   نسخه نمایشی Resane12 — بازتولید هویت بصری نسخه اصلی
+   (همان توکن‌ها و یوتیلیتی‌های globals.css نسخه اصلی)
+   ============================================================ */
+
+@theme inline {
+  --color-ink: #17163a;
+  --color-ink-soft: #2b2a5c;
+  --color-saffron: #f2a93b;
+  --color-saffron-dark: #c97f0e;
+  --color-teal: #0f8b8d;
+  --color-paper: #f7f5f0;
+  --font-sans: "Vazirmatn Variable", "Vazirmatn", system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-paper text-ink antialiased;
+    font-family: var(--font-sans);
+  }
+  ::selection {
+    background: var(--color-saffron);
+    color: var(--color-ink);
+  }
+}
+
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white transition hover:bg-ink-soft disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-accent {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-saffron px-4 py-2 text-sm font-semibold text-ink transition hover:bg-saffron-dark hover:text-white disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-ink/20 px-4 py-2 text-sm font-semibold text-ink transition hover:border-ink/40 hover:bg-ink/5 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-rose-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-800 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .input {
+    @apply w-full rounded-lg border border-ink/20 bg-white px-3 py-2 text-sm text-ink placeholder:text-ink/40 focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/25;
+  }
+  .label {
+    @apply mb-1 block text-sm font-medium text-ink/80;
+  }
+
+  .card {
+    @apply rounded-xl border border-ink/10 bg-white p-5 shadow-sm;
+  }
+
+  .badge {
+    @apply inline-flex items-center rounded-full bg-ink/5 px-2.5 py-0.5 text-xs font-medium text-ink/70;
+  }
+
+  .table-wrap {
+    @apply overflow-x-auto rounded-xl border border-ink/10 bg-white;
+  }
+  .table {
+    @apply w-full min-w-[640px] text-sm;
+  }
+  .table th {
+    @apply bg-ink/[0.03] px-4 py-3 text-start font-semibold text-ink/70;
+  }
+  .table td {
+    @apply border-t border-ink/10 px-4 py-3 align-top;
+  }
+  .table tbody tr:hover {
+    @apply bg-ink/[0.02];
+  }
+
+  /* نوار متحرک اخبار */
+  .ticker-track {
+    animation: ticker var(--ticker-seconds, 30s) linear infinite;
+  }
+  .ticker-track:hover {
+    animation-play-state: paused;
+  }
+  @keyframes ticker {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(50%);
+    }
+  }
+
+  /* انیمیشن‌های ظریف سازگار با طراحی اصلی */
+  .fade-up {
+    animation: fade-up 0.5s ease both;
+  }
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}

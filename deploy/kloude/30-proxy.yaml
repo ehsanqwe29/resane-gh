@@ -1,0 +1,39 @@
+# TLS reverse proxy exposed through a LoadBalancer (KloudLB). Point the domain's A record at its IP.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: caddy-data, namespace: festival }
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources: { requests: { storage: 1Gi } }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: proxy, namespace: festival }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: proxy } }
+  template:
+    metadata: { labels: { app: proxy } }
+    spec:
+      containers:
+        - name: caddy
+          image: caddy:2-alpine
+          args: ["caddy", "reverse-proxy", "--from", "festival.example.ir", "--to", "app:3000"] # replace domain
+          ports: [{ containerPort: 80 }, { containerPort: 443 }]
+          volumeMounts: [{ name: data, mountPath: /data }]
+      volumes:
+        - name: data
+          persistentVolumeClaim: { claimName: caddy-data }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: proxy, namespace: festival }
+spec:
+  type: LoadBalancer
+  # Intended to preserve visitor IPs for rate limits and audit logs; verify after deploying.
+  externalTrafficPolicy: Local
+  selector: { app: proxy }
+  ports:
+    - { name: http, port: 80, targetPort: 80 }
+    - { name: https, port: 443, targetPort: 443 }

@@ -1,0 +1,12 @@
+node_modules
+.next
+storage
+backups
+.env
+.env.*
+!.env.example
+tests
+*.log
+.git
+tsconfig.tsbuildinfo
+backend-architecture-and-security.zip

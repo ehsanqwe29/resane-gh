@@ -1,0 +1,35 @@
+# Nightly logical database backup, 14 copies kept. Copy them off-cluster regularly.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: db-backups, namespace: festival }
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources: { requests: { storage: 20Gi } }
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata: { name: db-backup, namespace: festival }
+spec:
+  schedule: "30 22 * * *" # UTC
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: dump
+              image: postgres:17-alpine
+              env:
+                - name: PGPASSWORD
+                  valueFrom: { secretKeyRef: { name: festival-env, key: POSTGRES_PASSWORD } }
+              command: ["sh", "-ec"]
+              args:
+                - |
+                  pg_dump -h postgres -U festival -Fc festival -f /backups/db-$(date +%F).dump.tmp
+                  mv /backups/db-$(date +%F).dump.tmp /backups/db-$(date +%F).dump
+                  ls -1t /backups/db-*.dump | tail -n +15 | xargs -r rm
+              volumeMounts: [{ name: backups, mountPath: /backups }]
+          volumes:
+            - name: backups
+              persistentVolumeClaim: { claimName: db-backups }
